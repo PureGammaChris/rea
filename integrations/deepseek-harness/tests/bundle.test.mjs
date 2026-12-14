@@ -17,41 +17,39 @@ const lines = patch.split(/\r?\n/).filter((line) => !/^\s*(#|$)/.test(line));
 
 test("Harness bundle manifest selects a shipped patch and a unique package", () => {
   assert.equal(manifest.name, "dsh-rea-bundle");
-  assert.equal(manifest.dsh?.bundle?.patch, "./cordis.patch.yml");
+  assert.deepEqual(manifest.dsh, { bundle: { patch: "./cordis.patch.yml" } });
   assert.equal(manifest.private, false);
   assert.ok(manifest.files.includes("cordis.patch.yml"));
   assert.match(manifest.engines.node, /22\.23\.4/);
 });
 
-test("MCP row uses the latest verified harness client interface", () => {
-  assert.deepEqual(lines.slice(0, 2), ["- insert:", "    - id: rea-mcp"]);
-  assert.ok(
-    lines.some((line) =>
-      /^ {6}name: (["'])@deepseek-ai\/dsh-mcp-client\1$/.test(line),
-    ),
-  );
-  assert.ok(lines.includes("        serverName: rea"));
-  assert.ok(lines.includes("        transport: stdio"));
-  assert.ok(lines.includes("        command: npx"));
-  assert.ok(lines.includes("        failOnStartupError: true"));
-  assert.equal(
-    lines.filter((line) => /^\s*- id: rea-mcp$/.test(line)).length,
-    1,
-  );
-});
-
-test("REA version stays pinned to the source root package version", () => {
-  const command = lines
-    .filter((line) => /^\s*- (?:--yes|rea-agents@.*|mcp)$/.test(line))
-    .map((line) => line.trim().slice(2));
-  assert.deepEqual(command, ["--yes", `rea-agents@${upstream.version}`, "mcp"]);
+test("the reviewed patch leaves the host model and provider untouched", () => {
+  // Compare all active lines, including YAML indentation. Checking individual
+  // keys would also pass a second operation that overwrote the user's model.
+  // A CLI version bump can follow the root package without changing this snapshot.
   assert.equal(upstream.name, "rea-agents");
-  assert.ok(!patch.includes("rea-agents@latest"));
+  assert.deepEqual(lines, [
+    "- insert:",
+    "    - id: rea-mcp",
+    '      name: "@deepseek-ai/dsh-mcp-client"',
+    "      config:",
+    "        serverName: rea",
+    "        transport: stdio",
+    "        command: npx",
+    "        args:",
+    "          - --yes",
+    `          - rea-agents@${upstream.version}`,
+    "          - mcp",
+    "        failOnStartupError: true",
+    "        reconnect:",
+    "          enabled: true",
+    "          initialDelayMs: 500",
+    "          maxDelayMs: 30000",
+    "          maxAttempts: 10",
+  ]);
 });
 
-test("REA reconnection policy is bounded and installation does not run lifecycle scripts", () => {
-  assert.ok(lines.includes("          enabled: true"));
-  assert.ok(lines.includes("          maxAttempts: 10"));
+test("installation has a pinned client and no lifecycle scripts", () => {
   assert.equal(
     Object.keys(manifest.scripts).some((s) =>
       /^(pre|post)?install$|^prepare$/.test(s),

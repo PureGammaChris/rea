@@ -4,6 +4,10 @@
 
 This directory packages [REA](https://github.com/morluto/rea) as an installable **DeepSeek Harness profile bundle**, compatible with the official profile-plugin manager introduced in Harness 0.2.1 (verified against the 0.2.1-rc.3 source interface). It is independent from `rea setup --client dsh`, which edits profile configuration directly.
 
+## Model selection stays with Harness
+
+The [December 14 release](https://api-docs.deepseek.com/updates/) served V4.1 Flash 1214 under `deepseek-flash`. Keep that rolling name or your deployment's own ID in the host profile. Changing the host model does not require a bundle upgrade. The package test checks the complete registration against the reviewed profile patch so that an extra model or provider override fails review.
+
 ## Install via the Desktop/Web plugin manager
 
 1. Ensure Harness runs with a Node.js version accepted by REA (Node 22.23.4+, 24.22.1+, or 26.12.1+), npm/npx on PATH, and internet connectivity for the first REA CLI fetch.
@@ -49,4 +53,4 @@ The tests validate the declared bundle contract, pinned REA command, namespace, 
 2. Bump `version` in this directory's `package.json` and add an entry to `CHANGELOG.md`.
 3. Re-run the build validation commands above. The CI workflow derives the tarball name from `npm pack --json`, so it needs no edit.
 
-This adapter is maintained by the fork at [xxxxxwater/rea](https://github.com/xxxxxwater/rea); the REA engine, cli package, and license remain attributed to their upstream project.
+This adapter is maintained by the fork at [PureGammaChris/rea](https://github.com/PureGammaChris/rea); the REA engine, cli package, and license remain attributed to their upstream project.
