@@ -1,12 +1,14 @@
 # REA plugin bundle for DeepSeek Harness
 
-> **See also:** [complete integration guide](../../docs/deepseek-harness.md) and [bundle-specific changelog](CHANGELOG.md). Compatibility is based on a Harness 0.2.1-rc.3 source review; live Desktop/Headless MCP handshakes have not yet been verified.
+> **See also:** [complete integration guide](https://github.com/PureGammaChris/rea/blob/main/docs/deepseek-harness.md) and [bundle-specific changelog](https://github.com/PureGammaChris/rea/blob/main/integrations/deepseek-harness/CHANGELOG.md). Compatibility is based on a Harness 0.2.1-rc.3 source review; live Desktop/Headless MCP handshakes have not yet been verified.
 
 This directory packages [REA](https://github.com/morluto/rea) as an installable **DeepSeek Harness profile bundle**, compatible with the official profile-plugin manager introduced in Harness 0.2.1 (verified against the 0.2.1-rc.3 source interface). It is independent from `rea setup --client dsh`, which edits profile configuration directly.
 
 ## Model selection stays with Harness
 
 The [December 14 release](https://api-docs.deepseek.com/updates/) served V4.1 Flash 1214 under `deepseek-flash`. Keep that rolling name or your deployment's own ID in the host profile. Changing the host model does not require a bundle upgrade. The package test checks the complete registration against the reviewed profile patch so that an extra model or provider override fails review.
+
+For a Flash 1214 comparison, record the host's model ID separately from the profile patch digest. The same bundle can use several models. The digest identifies the packaged registration only.
 
 ## Install via the Desktop/Web plugin manager
 

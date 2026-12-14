@@ -61,3 +61,19 @@ test("installation has a pinned client and no lifecycle scripts", () => {
     "0.2.1-rc.3",
   );
 });
+
+test("the packaged Flash guide links to resources outside the four-file bundle", () => {
+  const readme = readFileSync(resolve(root, "README.md"), "utf8");
+  assert.match(readme, /V4\.1 Flash 1214/);
+  const links = Array.from(readme.matchAll(/\]\(([^)]+)\)/g), (match) => match[1]);
+  for (const remote of [
+    "docs/deepseek-harness.md",
+    "integrations/deepseek-harness/CHANGELOG.md",
+  ]) {
+    assert.ok(links.includes(`https://github.com/PureGammaChris/rea/blob/main/${remote}`));
+  }
+  for (const link of links) {
+    if (link.startsWith("https://") || link.startsWith("#")) continue;
+    assert.ok(manifest.files.includes(link), `Missing from npm archive: ${link}`);
+  }
+});
