@@ -209,7 +209,9 @@ and Claude Code reports that autocompact is thrashing. To avoid this:
 
 - Make Claude Code assume the model's actual context window. DeepSeek's Claude
   Code guide selects `deepseek-flash[1m]`; the `[1m]` suffix makes Claude Code
-  assume a one-million-token window. For other unrecognized model IDs, set
+  assume a one-million-token window. The [December 14 update](https://api-docs.deepseek.com/updates/)
+  serves V4.1 Flash 1214 under the API ID `deepseek-flash`. The `[1m]` suffix
+  belongs to Claude Code configuration. For other unrecognized model IDs, set
   `CLAUDE_CODE_MAX_CONTEXT_TOKENS` to the window the provider documents.
 - If the endpoint forwards `tool_reference` blocks, set `ENABLE_TOOL_SEARCH=true`
   to restore deferred loading. DeepSeek's Anthropic API guide does not list
